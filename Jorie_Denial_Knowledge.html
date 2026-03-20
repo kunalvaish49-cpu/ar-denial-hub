@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR Denial Hub • KT Reference</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#080b10;--bg2:#0d1018;--bg3:#111520;
+      --panel:#131720;--panel2:#181d2a;--panel3:#1e2438;
+      --glass:rgba(13,16,24,0.92);
+      --border:rgba(255,255,255,0.055);--border2:rgba(255,255,255,0.10);--border3:rgba(255,255,255,0.16);
+      --text:#dde3f5;--text2:#7e8baa;--text3:#49536e;--text4:#2e364d;
+      --gold:#c9992e;--gold2:#e8bb5a;--gold3:#f5d080;
+      --gold-glow:rgba(201,153,46,0.25);--gold-glow2:rgba(201,153,46,0.10);
+      --blue:#3d82f7;--blue2:#6ba3ff;--blue3:#9ec4ff;--blue-glow:rgba(61,130,247,0.22);
+      --teal:#1db88a;--teal2:#3dd4a3;--teal-glow:rgba(29,184,138,0.20);
+      --red:#e04040;--red2:#f07070;
+      --amber:#e8881a;--amber2:#f5a840;
+      --violet:#8b5cf6;--violet2:#a78bfa;
+      --radius-lg:20px;--radius:14px;--radius-sm:8px;--radius-xs:5px;
+    }
+    [data-theme="light"]{
+      --bg:#edf0f7;--bg2:#e4e8f2;--bg3:#dde2ef;
+      --panel:#f8f9fd;--panel2:#f0f3fb;--panel3:#e8ecf7;
+      --glass:rgba(248,249,253,0.95);
+      --border:rgba(0,0,0,0.055);--border2:rgba(0,0,0,0.09);--border3:rgba(0,0,0,0.14);
+      --text:#0d1120;--text2:#3e4a6a;--text3:#7888aa;--text4:#b0bcd8;
+      --gold-glow:rgba(201,153,46,0.12);--gold-glow2:rgba(201,153,46,0.06);
+      --blue-glow:rgba(61,130,247,0.12);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;width:100%;overflow:hidden;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.6;transition:background 0.4s,color 0.4s;}
+    body::before{content:'';position:fixed;inset:0;z-index:0;background-image:radial-gradient(circle at 12% 8%,rgba(61,130,247,0.09) 0%,transparent 42%),radial-gradient(circle at 88% 88%,rgba(29,184,138,0.07) 0%,transparent 42%),radial-gradient(circle at 50% 45%,rgba(201,153,46,0.045) 0%,transparent 36%);pointer-events:none;}
+    body::after{content:'';position:fixed;inset:0;z-index:0;background-image:radial-gradient(rgba(255,255,255,0.022) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;}
+    .app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden;}
+
+    /* HEADER */
+    .header{position:sticky;top:0;z-index:1000;height:62px;background:var(--glass);backdrop-filter:blur(32px) saturate(1.6);border-bottom:1px solid var(--border2);padding:0 1.8rem;display:flex;align-items:center;justify-content:space-between;box-shadow:inset 0 1px 0 rgba(201,153,46,0.18),0 1px 24px rgba(0,0,0,0.18);}
+    .header-left{display:flex;align-items:center;gap:1rem;}
+    .logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,var(--gold2) 0%,var(--amber) 100%);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#08080c;font-weight:700;flex-shrink:0;animation:logoPulse 3.5s ease-in-out infinite;}
+    @keyframes logoPulse{0%,100%{box-shadow:0 0 0 0 var(--gold-glow),0 4px 14px var(--gold-glow);}50%{box-shadow:0 0 0 6px rgba(201,153,46,0),0 6px 22px rgba(201,153,46,0.35);}}
+    .logo-text-group{display:flex;flex-direction:column;}
+    .logo-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-0.4px;line-height:1;color:var(--text);}
+    .logo-title em{color:var(--gold2);font-style:normal;}
+    .logo-tagline{font-family:'DM Mono',monospace;font-size:0.57rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--text3);margin-top:3px;}
+    .hdr-sep{width:1px;height:28px;background:var(--border2);margin:0 0.2rem;}
+    .live-badge{display:inline-flex;align-items:center;gap:0.38rem;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:2px;color:var(--teal2);background:rgba(29,184,138,0.08);border:1px solid rgba(29,184,138,0.22);border-radius:50px;padding:0.22rem 0.72rem;}
+    .live-dot{width:5px;height:5px;border-radius:50%;background:var(--teal2);animation:livePulse 1.6s ease-in-out infinite;}
+    @keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.7;transform:scale(0.8);}}
+    .header-right{display:flex;align-items:center;gap:0.5rem;}
+    .hdr-btn{display:inline-flex;align-items:center;gap:0.42rem;padding:0.44rem 0.95rem;border-radius:50px;border:1px solid var(--border2);background:var(--panel2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:0.81rem;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+    .hdr-btn:hover{background:rgba(61,130,247,0.12);border-color:rgba(61,130,247,0.35);color:var(--blue2);transform:translateY(-1px);}
+    .hdr-btn.active-notes{background:rgba(201,153,46,0.12);border-color:rgba(201,153,46,0.35);color:var(--gold2);}
+    .hdr-btn.icon-only{width:36px;height:36px;padding:0;justify-content:center;border-radius:var(--radius-sm);}
+
+    /* MAIN */
+    .main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+    .main-inner{flex:1 1 0;min-height:0;display:flex;flex-direction:column;max-width:1680px;width:100%;margin:0 auto;padding:1.1rem 1.8rem;overflow:hidden;gap:0.8rem;}
+    .page-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;flex-shrink:0;}
+    .page-title-left{display:flex;align-items:center;gap:1rem;}
+    .page-title-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,rgba(201,153,46,0.18),rgba(201,153,46,0.06));border:1px solid rgba(201,153,46,0.22);display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:var(--gold2);flex-shrink:0;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:-0.6px;line-height:1.08;color:var(--text);}
+    .page-title em{font-style:normal;background:linear-gradient(90deg,var(--gold2),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .page-subtitle{font-size:0.8rem;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace;}
+    .page-title-right{display:flex;align-items:center;gap:0.6rem;}
+    .date-pill{display:flex;align-items:center;gap:0.5rem;font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--text3);background:var(--panel);border:1px solid var(--border);padding:0.28rem 0.85rem;border-radius:50px;}
+    .entry-pill{display:flex;align-items:center;gap:0.4rem;font-family:'DM Mono',monospace;font-size:0.68rem;padding:0.28rem 0.85rem;border-radius:50px;background:rgba(61,130,247,0.08);border:1px solid rgba(61,130,247,0.18);color:var(--blue2);}
+    .entry-num{font-weight:600;color:var(--blue3);}
+    .toolbar{display:flex;align-items:center;gap:0.75rem;flex-shrink:0;flex-wrap:wrap;}
+    .search-wrap{position:relative;flex:1;max-width:480px;}
+    .search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--text3);font-size:0.85rem;pointer-events:none;}
+    #searchInput{width:100%;height:38px;padding:0 2.5rem 0 2.6rem;background:var(--panel);border:1px solid var(--border2);border-radius:50px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.86rem;outline:none;transition:all 0.25s;}
+    #searchInput::placeholder{color:var(--text3);}
+    #searchInput:focus{border-color:var(--blue);background:var(--panel2);box-shadow:0 0 0 3px var(--blue-glow);}
+    #clearSearch{position:absolute;right:0.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-size:1.1rem;cursor:pointer;display:none;line-height:1;}
+    .filter-chips{display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;}
+    .fchip{display:inline-flex;align-items:center;gap:0.32rem;font-family:'DM Mono',monospace;font-size:0.64rem;letter-spacing:0.6px;padding:0.24rem 0.75rem;border-radius:50px;cursor:pointer;border:1px solid var(--border2);background:var(--panel2);color:var(--text3);transition:all 0.18s;white-space:nowrap;}
+    .fchip:hover{border-color:var(--border3);color:var(--text2);}
+    .fchip.active-co{background:rgba(224,64,64,0.1);border-color:rgba(224,64,64,0.3);color:var(--red2);}
+    .fchip.active-pr{background:rgba(232,136,26,0.1);border-color:rgba(232,136,26,0.3);color:var(--amber2);}
+    .fchip.active-oa{background:rgba(29,184,138,0.1);border-color:rgba(29,184,138,0.3);color:var(--teal2);}
+    .fchip.active-all{background:rgba(61,130,247,0.1);border-color:rgba(61,130,247,0.3);color:var(--blue2);}
+    .fchip-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+
+    /* TABLE */
+    .table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.32);flex:1 1 0;min-height:0;display:flex;flex-direction:column;animation:wrapIn 0.5s cubic-bezier(0.22,1,0.36,1) 0.1s both;}
+    @keyframes wrapIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+    .tbl-cap{display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.5rem;border-bottom:1px solid var(--border);background:var(--panel2);flex-shrink:0;}
+    .tbl-cap-left{display:flex;align-items:center;gap:0.6rem;}
+    .tbl-cap-icon{width:28px;height:28px;border-radius:8px;background:rgba(201,153,46,0.12);border:1px solid rgba(201,153,46,0.2);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:0.78rem;}
+    .tbl-cap-title{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;color:var(--text);}
+    .tbl-cap-hint{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text3);}
+    .tbl-cap-hint .hint-gold{color:var(--gold2);}
+    .tbl-scroll{flex:1 1 0;min-height:0;overflow:auto;}
+    table{width:100%;border-collapse:collapse;table-layout:fixed;}
+    col.c-carc{width:88px;}col.c-reason{width:120px;}col.c-rarc{width:128px;}col.c-mean{width:190px;}col.c-scen{width:170px;}col.c-root{width:160px;}col.c-res{width:190px;}
+    thead{position:sticky;top:0;z-index:20;}
+    thead tr{background:var(--bg2);box-shadow:0 1px 0 var(--border),0 4px 12px rgba(0,0,0,0.18);}
+    thead th{padding:0.7rem 1rem;font-family:'DM Mono',monospace;font-size:0.63rem;font-weight:500;letter-spacing:1.6px;text-transform:uppercase;color:var(--text3);white-space:nowrap;user-select:none;border-right:1px solid var(--border);position:relative;}
+    thead th:last-child{border-right:none;}thead th:first-child{padding-left:1.5rem;}
+    thead th:hover{color:var(--gold2);background:rgba(201,153,46,0.04);}
+    thead th:first-child::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--gold2),var(--amber));}
+    tbody tr{cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.15s;position:relative;animation:rowIn 0.4s ease both;}
+    tbody tr:last-child{border-bottom:none;}
+    @keyframes rowIn{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0);}}
+    tbody tr:nth-child(even){background:rgba(255,255,255,0.012);}
+    tbody tr:hover{background:rgba(201,153,46,0.04)!important;}
+    tbody tr.row-active{background:rgba(201,153,46,0.08)!important;}
+    tbody tr.row-active td:first-child::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold2),var(--amber));border-radius:0 2px 2px 0;}
+    tbody td{padding:0.7rem 1rem;font-size:0.81rem;color:var(--text);vertical-align:top;line-height:1.45;overflow:hidden;border-right:1px solid var(--border);}
+    tbody td:last-child{border-right:none;}tbody td:first-child{padding-left:1.5rem;position:relative;}
+    .row-num{display:inline-block;font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--text4);margin-bottom:4px;}
+    .carc-badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.8rem;border-radius:var(--radius-sm);font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;white-space:nowrap;}
+    .carc-badge.co{background:rgba(224,64,64,0.12);color:var(--red2);border:1px solid rgba(224,64,64,0.25);}
+    .carc-badge.pr{background:rgba(232,136,26,0.12);color:var(--amber2);border:1px solid rgba(232,136,26,0.25);}
+    .carc-badge.oa{background:rgba(29,184,138,0.1);color:var(--teal2);border:1px solid rgba(29,184,138,0.22);}
+    .denial-reason{font-size:0.79rem;font-weight:600;color:var(--text);}
+    .rarc-wrap{display:flex;flex-direction:column;gap:2px;}
+    .rarc-id{font-family:'DM Mono',monospace;color:var(--blue2);font-size:0.73rem;font-weight:500;}
+    .rarc-desc{font-size:0.74rem;color:var(--text3);}
+    td.td-meaning{font-size:0.78rem;color:var(--text2);line-height:1.5;}
+    .chip-row{display:flex;flex-wrap:wrap;gap:0.25rem;align-content:flex-start;}
+    .chip{font-family:'DM Sans',sans-serif;font-size:0.63rem;font-weight:500;padding:0.14rem 0.5rem;border-radius:var(--radius-xs);white-space:nowrap;line-height:1.5;background:rgba(61,130,247,0.08);color:var(--blue2);border:1px solid rgba(61,130,247,0.18);display:inline-block;}
+    .chip.chip-red{background:rgba(224,64,64,0.08);color:var(--red2);border-color:rgba(224,64,64,0.18);}
+    .chip.chip-green{background:rgba(29,184,138,0.08);color:var(--teal2);border-color:rgba(29,184,138,0.18);}
+    .chip.chip-amber{background:rgba(232,136,26,0.08);color:var(--amber2);border-color:rgba(232,136,26,0.18);}
+    td.td-res{font-size:0.77rem;color:var(--text2);line-height:1.55;}
+    .expand-btn{display:inline-flex;align-items:center;gap:0.2rem;margin-top:0.28rem;font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--gold);background:rgba(201,153,46,0.08);border:1px solid rgba(201,153,46,0.2);border-radius:var(--radius-xs);padding:0.1rem 0.45rem;cursor:pointer;transition:all 0.16s;white-space:nowrap;line-height:1.5;}
+    .expand-btn:hover{background:rgba(201,153,46,0.16);border-color:var(--gold);color:var(--gold2);}
+    .empty-state{display:none;text-align:center;padding:5rem 2rem;color:var(--text3);}
+
+    /* POPOVER */
+    .cell-popover{position:fixed;z-index:9999;width:520px;max-width:calc(100vw - 32px);max-height:60vh;background:var(--panel3);border:1px solid rgba(201,153,46,0.4);border-radius:var(--radius);box-shadow:0 32px 80px rgba(0,0,0,0.75);opacity:0;pointer-events:none;transform:translateY(8px) scale(0.97);transition:opacity 0.18s ease,transform 0.18s cubic-bezier(0.22,1,0.36,1);overflow:hidden;}
+    .cell-popover.show{opacity:1;pointer-events:all;transform:translateY(0) scale(1);}
+    .pop-stripe{height:3px;background:linear-gradient(90deg,var(--gold2) 0%,var(--teal2) 50%,var(--blue2) 100%);}
+    .pop-inner{padding:0.9rem 1rem 1rem;overflow-y:auto;max-height:calc(60vh - 40px);}
+    .pop-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border);}
+    .pop-label{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:0.4rem;}
+    .pop-close{width:22px;height:22px;border-radius:6px;border:1px solid var(--border2);background:var(--bg2);color:var(--text3);font-size:0.72rem;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+    .pop-close:hover{background:var(--red);color:#fff;}
+    .pop-body{font-size:0.78rem;color:var(--text2);line-height:1.65;}
+
+    /* DRAWER */
+    .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:1100;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+    .drawer-backdrop.active{opacity:1;pointer-events:all;}
+    .notes-drawer{position:fixed;top:0;right:0;bottom:0;width:680px;max-width:96vw;z-index:1200;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.32,0,0.08,1);filter:drop-shadow(-24px 0 48px rgba(0,0,0,0.4));}
+    .notes-drawer.active{transform:translateX(0);}
+    .drawer-inner{flex:1;display:flex;flex-direction:column;background:var(--panel);overflow:hidden;position:relative;}
+    .drawer-inner::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;z-index:2;background:linear-gradient(180deg,var(--gold2) 0%,var(--teal2) 50%,var(--blue2) 100%);}
+    .drawer-head{background:var(--panel2);border-bottom:1px solid var(--border2);padding:0.9rem 1.2rem 0.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;z-index:1;}
+    .drawer-title-group{display:flex;flex-direction:column;gap:0.15rem;}
+    .drawer-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.97rem;color:var(--text);display:flex;align-items:center;gap:0.5rem;}
+    .drawer-title i{color:var(--gold2);}
+    .drawer-sub{font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;}
+    .drawer-close{width:30px;height:30px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-size:0.9rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.18s;}
+    .drawer-close:hover{background:var(--red);color:#fff;}
+    .drawer-body{flex:1 1 0;min-height:0;overflow-y:auto;padding:1rem 1.2rem 1rem 1.5rem;position:relative;z-index:1;}
+    .drawer-body::-webkit-scrollbar{width:4px;}.drawer-body::-webkit-scrollbar-thumb{background:var(--panel3);border-radius:4px;}
+    .f-label{display:block;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);margin-bottom:0.32rem;}
+    .f-label .req{color:var(--red2);}
+    .f-input,.f-select,.f-textarea{width:100%;padding:0.52rem 0.8rem;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;outline:none;transition:all 0.2s;}
+    .f-input::placeholder,.f-textarea::placeholder{color:var(--text3);}
+    .f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow2);}
+    [data-theme="light"] .f-input,[data-theme="light"] .f-select,[data-theme="light"] .f-textarea{background:#f0f3fb;border-color:rgba(0,0,0,0.1);color:#0d1120;}
+    .f-textarea{resize:vertical;font-family:'DM Sans',sans-serif;font-size:0.82rem;line-height:1.6;}
+    .f-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2349536e' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.7rem center;padding-right:2rem;cursor:pointer;}
+    .fg1{margin-bottom:0.65rem;}
+    .fg2{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:0.65rem;}
+    .fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem;margin-bottom:0.65rem;}
+    .f-divider{height:1px;background:var(--border);margin:0.9rem 0;}
+    .note-editable{width:100%;font-family:'DM Mono',monospace;font-size:0.75rem;line-height:1.7;min-height:120px;}
+    .drawer-foot{flex-shrink:0;padding:0.85rem 1.2rem 0.85rem 1.5rem;border-top:1px solid var(--border2);background:var(--panel2);display:flex;gap:0.5rem;position:relative;z-index:1;}
+    .act-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.56rem 1rem;border-radius:50px;border:none;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+    .act-submit{flex:1;background:linear-gradient(135deg,var(--teal),#129965);color:#08080c;box-shadow:0 4px 14px var(--teal-glow);}
+    .act-submit:hover{transform:translateY(-2px);}
+    .act-copy{background:linear-gradient(135deg,var(--gold2),var(--amber));color:#08080c;}
+    .act-copy:hover{transform:translateY(-2px);}
+    .act-reset{background:transparent;color:var(--text3);border:1px solid var(--border2);}
+    .act-reset:hover{border-color:var(--red);color:var(--red2);}
+
+    /* ═══ API KEY BANNER ═══ */
+    .api-banner{background:linear-gradient(135deg,rgba(201,153,46,0.08),rgba(232,136,26,0.05));border:1px solid rgba(201,153,46,0.28);border-radius:var(--radius);padding:0.75rem 1rem;margin-bottom:0.85rem;display:flex;flex-direction:column;gap:0.5rem;}
+    .api-banner-title{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold2);display:flex;align-items:center;gap:0.4rem;}
+    .api-key-row{display:flex;gap:0.5rem;align-items:center;}
+    .api-key-input{flex:1;padding:0.46rem 0.75rem;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Mono',monospace;font-size:0.74rem;outline:none;transition:all 0.2s;letter-spacing:0.5px;}
+    .api-key-input::placeholder{color:var(--text3);}
+    .api-key-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow2);}
+    [data-theme="light"] .api-key-input{background:#f0f3fb;border-color:rgba(0,0,0,0.1);color:#0d1120;}
+    .api-save-btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.44rem 0.85rem;border-radius:50px;border:none;background:linear-gradient(135deg,var(--gold2),var(--amber));color:#08080c;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.18s;white-space:nowrap;flex-shrink:0;}
+    .api-save-btn:hover{transform:translateY(-1px);}
+    .api-status{display:flex;align-items:center;gap:0.4rem;font-family:'DM Mono',monospace;font-size:0.62rem;}
+    .api-status.ok{color:var(--teal2);}.api-status.bad{color:var(--text3);}
+    .api-note{font-family:'DM Mono',monospace;font-size:0.59rem;color:var(--text3);line-height:1.5;}
+    .api-note a{color:var(--blue2);text-decoration:none;}.api-note a:hover{text-decoration:underline;}
+
+    /* ═══ FLOATING CAPTURE BTN ═══ */
+    #floatBtn{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);z-index:9000;display:flex;align-items:center;gap:0.55rem;padding:0.7rem 1.4rem 0.7rem 1.1rem;border-radius:50px;border:1px solid rgba(139,92,246,0.5);background:linear-gradient(135deg,rgba(20,14,40,0.97),rgba(30,20,55,0.97));backdrop-filter:blur(24px);color:#c4b5fd;font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:600;cursor:pointer;box-shadow:0 8px 32px rgba(139,92,246,0.35);transition:transform 0.5s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s;opacity:0;pointer-events:none;user-select:none;white-space:nowrap;}
+    #floatBtn.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:all;}
+    #floatBtn:hover{box-shadow:0 12px 40px rgba(139,92,246,0.5);}
+    .fb-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--violet),#6d28d9);display:flex;align-items:center;justify-content:center;font-size:0.9rem;color:#fff;flex-shrink:0;}
+    .fb-pulse{width:8px;height:8px;border-radius:50%;background:var(--violet2);animation:fbPulse 1.4s ease-in-out infinite;flex-shrink:0;}
+    @keyframes fbPulse{0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,0.6);}50%{box-shadow:0 0 0 5px rgba(167,139,250,0);}}
+    .fb-x{width:18px;height:18px;border-radius:50%;border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.1);color:rgba(196,181,253,0.5);display:flex;align-items:center;justify-content:center;font-size:0.65rem;cursor:pointer;margin-left:0.2rem;flex-shrink:0;transition:all 0.15s;}
+    .fb-x:hover{background:var(--red);color:#fff;border-color:var(--red);}
+
+    /* ═══ EOB READER PANEL ═══ */
+    .eob-panel{background:var(--panel2);border:1px solid rgba(61,130,247,0.22);border-radius:var(--radius);margin-bottom:0.85rem;overflow:hidden;}
+    .eob-head{display:flex;align-items:center;justify-content:space-between;padding:0.62rem 0.9rem;background:linear-gradient(90deg,rgba(61,130,247,0.09),rgba(29,184,138,0.05));border-bottom:1px solid rgba(61,130,247,0.12);cursor:pointer;user-select:none;}
+    .eob-head-l{display:flex;align-items:center;gap:0.55rem;}
+    .ai-pill{display:inline-flex;align-items:center;gap:0.28rem;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:1.2px;padding:0.2rem 0.55rem;border-radius:50px;font-weight:600;}
+    .eob-head-title{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue2);}
+    .eob-tog{font-size:0.72rem;color:var(--text3);transition:transform 0.22s;}
+    .eob-tog.open{transform:rotate(180deg);}
+    .eob-body{display:none;padding:0.85rem 0.9rem 0.9rem;}
+    .eob-body.open{display:block;animation:fadeDown 0.2s ease;}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+
+    /* Field target chips */
+    .field-chips{display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.7rem;padding-bottom:0.65rem;border-bottom:1px solid var(--border);}
+    .fc{display:inline-flex;align-items:center;gap:0.25rem;font-family:'DM Mono',monospace;font-size:0.56rem;padding:0.16rem 0.5rem;border-radius:50px;background:rgba(61,130,247,0.08);border:1px solid rgba(61,130,247,0.16);color:var(--blue2);}
+
+    /* Paste area */
+    .paste-area{position:relative;border:2px dashed rgba(139,92,246,0.3);border-radius:var(--radius-sm);min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4rem;cursor:pointer;transition:all 0.22s;background:rgba(139,92,246,0.03);outline:none;overflow:hidden;}
+    .paste-area:focus,.paste-area.drag-over{border-color:var(--violet);background:rgba(139,92,246,0.08);box-shadow:0 0 0 3px rgba(139,92,246,0.15);}
+    .paste-area.has-img{border-style:solid;border-color:rgba(29,184,138,0.4);min-height:auto;}
+    .paste-area img{width:100%;max-height:135px;object-fit:cover;display:block;border-radius:calc(var(--radius-sm) - 2px);}
+    .pa-clear{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border3);background:rgba(8,11,16,0.9);color:var(--red2);font-size:0.8rem;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:3;}
+    .pa-clear:hover{background:var(--red);color:#fff;}
+    .paste-area.has-img .pa-clear{display:flex;}
+    .pa-content{display:flex;flex-direction:column;align-items:center;gap:0.3rem;pointer-events:none;}
+    .pa-content .ico{font-size:1.5rem;color:var(--violet2);}
+    .pa-content .txt{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--text2);text-align:center;}
+    .pa-content .txt strong{color:var(--violet2);}
+    .pa-content .sub{font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--text4);text-align:center;}
+    .paste-area.has-img .pa-content{display:none;}
+
+    .method-row{display:flex;gap:0.45rem;margin-top:0.5rem;}
+    .method-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:0.35rem;padding:0.42rem 0.5rem;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg3);color:var(--text3);font-family:'DM Mono',monospace;font-size:0.6rem;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;}
+    .method-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+    .method-btn.v:hover{border-color:rgba(139,92,246,0.4);color:var(--violet2);background:rgba(139,92,246,0.08);}
+    .method-btn.b:hover{border-color:rgba(61,130,247,0.4);color:var(--blue2);background:rgba(61,130,247,0.08);}
+    .kbd{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--border3);border-radius:4px;padding:0.06rem 0.38rem;font-size:0.59rem;color:var(--text2);font-family:'DM Mono',monospace;box-shadow:0 2px 0 var(--border3);margin:0 1px;}
+
+    .sbar{display:none;margin-top:0.5rem;padding:0.42rem 0.65rem;border-radius:var(--radius-xs);font-family:'DM Mono',monospace;font-size:0.67rem;align-items:center;gap:0.4rem;}
+    .sbar.error{background:rgba(224,64,64,0.1);border:1px solid rgba(224,64,64,0.25);color:var(--red2);display:flex;}
+    .sbar.info{background:rgba(61,130,247,0.08);border:1px solid rgba(61,130,247,0.2);color:var(--blue2);display:flex;}
+    .sbar.warn{background:rgba(232,136,26,0.08);border:1px solid rgba(232,136,26,0.22);color:var(--amber2);display:flex;}
+
+    .extract-btn{display:flex;align-items:center;justify-content:center;gap:0.45rem;width:100%;margin-top:0.6rem;padding:0.6rem;border-radius:50px;border:none;background:linear-gradient(135deg,var(--blue),#2060d0);color:#fff;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.22s;box-shadow:0 4px 14px var(--blue-glow);}
+    .extract-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px var(--blue-glow);}
+    .extract-btn:disabled{opacity:0.42;cursor:not-allowed;transform:none;}
+    .spin{animation:spin 0.9s linear infinite;display:inline-block;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ═══ EXTRACTED REMITTANCE SUMMARY ═══ */
+    .remit-summary{display:none;margin-top:0.75rem;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);overflow:hidden;}
+    .remit-hdr{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.8rem;background:rgba(29,184,138,0.07);border-bottom:1px solid var(--border);}
+    .remit-hdr-l{display:flex;align-items:center;gap:0.4rem;font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal2);}
+    /* Header fields */
+    .remit-header-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0.35rem;padding:0.6rem 0.8rem;border-bottom:1px solid var(--border);}
+    .rhf{background:var(--panel3);border-radius:var(--radius-xs);padding:0.35rem 0.55rem;border:1px solid var(--border);}
+    .rhf-lbl{font-family:'DM Mono',monospace;font-size:0.52rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);}
+    .rhf-val{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--text);margin-top:1px;word-break:break-all;}
+    .rhf-val.ok{color:var(--teal2);}
+    /* Line table */
+    .line-table-wrap{overflow-x:auto;max-height:200px;overflow-y:auto;}
+    .line-table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:0.62rem;}
+    .line-table th{padding:0.3rem 0.55rem;background:var(--bg2);color:var(--text3);font-weight:500;letter-spacing:0.8px;text-transform:uppercase;white-space:nowrap;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;}
+    .line-table th:last-child{border-right:none;}
+    .line-table td{padding:0.3rem 0.55rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border);white-space:nowrap;color:var(--text2);}
+    .line-table td:last-child{border-right:none;}
+    .line-table tr:last-child td{border-bottom:none;}
+    .line-table tr:hover td{background:rgba(61,130,247,0.04);}
+    .line-table .lc-cpt{color:var(--blue2);font-weight:600;}
+    .line-table .lc-paid{color:var(--teal2);font-weight:600;}
+    .line-table .lc-carc{color:var(--amber2);}
+    .line-table .lc-rarc{color:var(--violet2);}
+    .line-table .lc-ded{color:var(--red2);}
+
+    /* Code meanings panel */
+    .code-meanings{padding:0.6rem 0.8rem;border-top:1px solid var(--border);}
+    .cm-title{font-family:'DM Mono',monospace;font-size:0.57rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--text3);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.4rem;}
+    .cm-title::after{content:'';flex:1;height:1px;background:var(--border);}
+    .cm-list{display:flex;flex-direction:column;gap:0.28rem;}
+    .cm-item{display:flex;gap:0.5rem;align-items:flex-start;padding:0.3rem 0.5rem;background:var(--panel3);border-radius:var(--radius-xs);border:1px solid var(--border);}
+    .cm-code{font-family:'DM Mono',monospace;font-size:0.65rem;font-weight:700;padding:0.1rem 0.4rem;border-radius:3px;flex-shrink:0;min-width:42px;text-align:center;}
+    .cm-code.carc{background:rgba(232,136,26,0.12);color:var(--amber2);border:1px solid rgba(232,136,26,0.22);}
+    .cm-code.rarc{background:rgba(139,92,246,0.12);color:var(--violet2);border:1px solid rgba(139,92,246,0.22);}
+    .cm-desc{font-size:0.72rem;color:var(--text2);line-height:1.5;}
+
+    /* Apply button */
+    .apply-btn{display:flex;align-items:center;justify-content:center;gap:0.4rem;width:100%;padding:0.5rem;margin-top:0.6rem;border-radius:50px;border:1px solid rgba(29,184,138,0.35);background:rgba(29,184,138,0.1);color:var(--teal2);font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.18s;}
+    .apply-btn:hover{background:rgba(29,184,138,0.2);transform:translateY(-1px);}
+
+    /* ═══ SECTION HEADERS ═══ */
+    .sect-hdr{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--text3);margin:0.85rem 0 0.55rem;display:flex;align-items:center;gap:0.5rem;}
+    .sect-hdr::after{content:'';flex:1;height:1px;background:var(--border);}
+
+    /* Date logic */
+    .info-block{display:none;margin-bottom:0.65rem;}
+    .info-teal{background:rgba(29,184,138,0.07);border:1px solid rgba(29,184,138,0.22);border-radius:var(--radius-sm);padding:0.5rem 0.8rem;display:flex;align-items:center;gap:0.5rem;font-family:'DM Mono',monospace;font-size:0.71rem;color:var(--teal2);}
+    .info-amber-box{background:rgba(232,136,26,0.07);border:1px solid rgba(232,136,26,0.22);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;}
+    .sub-action-box{display:none;margin-bottom:0.65rem;}
+    .sub-blue{background:rgba(61,130,247,0.07);border:1px solid rgba(61,130,247,0.22);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;}
+    .sub-violet{background:rgba(139,92,246,0.07);border:1px solid rgba(139,92,246,0.22);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;}
+    .sub-lbl{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:0.4rem;display:flex;align-items:center;gap:0.3rem;}
+    .sub-lbl.blue{color:var(--blue2);}.sub-lbl.violet{color:var(--violet2);}
+
+    /* Note output */
+    .note-output-wrap{background:var(--bg3);border:1px solid rgba(201,153,46,0.2);border-radius:var(--radius-sm);overflow:hidden;margin-top:0.5rem;}
+    .note-out-hdr{padding:0.4rem 0.75rem;background:rgba(201,153,46,0.07);border-bottom:1px solid rgba(201,153,46,0.15);font-family:'DM Mono',monospace;font-size:0.57rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold2);}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(72px);background:var(--panel3);border:1px solid var(--border3);color:var(--text);font-family:'DM Mono',monospace;font-size:0.75rem;padding:0.65rem 1.4rem;border-radius:50px;box-shadow:0 12px 36px rgba(0,0,0,0.42);z-index:8999;opacity:0;transition:all 0.42s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;display:flex;align-items:center;gap:0.5rem;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    ::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--panel3);border-radius:4px;}
+    @media(max-width:700px){.main-inner{padding:0.8rem 1rem;}.fg2,.fg3{grid-template-columns:1fr;}.header{padding:0 1rem;}.filter-chips{display:none;}.notes-drawer{width:100%;}.remit-header-fields{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-mark">⚕</div>
+      <div class="logo-text-group">
+        <div class="logo-title">AR <em>Denial</em> Hub</div>
+        <div class="logo-tagline">KT · Remittance · Notes</div>
+      </div>
+      <div class="hdr-sep"></div>
+      <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+    </div>
+    <div class="header-right">
+      <button class="hdr-btn" id="toggleNotes"><i class="bi bi-journal-bookmark-fill"></i> Notes Maker</button>
+      <button class="hdr-btn icon-only" id="themeToggle" title="Toggle theme"><i class="bi bi-moon-stars-fill"></i></button>
+      <button class="hdr-btn icon-only" id="btnFullscreen" title="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="page-title-row">
+        <div class="page-title-left">
+          <div class="page-title-icon"><i class="bi bi-shield-exclamation"></i></div>
+          <div>
+            <div class="page-title">Daily <em>Denial</em> KT</div>
+            <div class="page-subtitle">Insurance AR · Denial Management · Reference Guide</div>
+          </div>
+        </div>
+        <div class="page-title-right">
+          <div class="date-pill"><i class="bi bi-calendar3"></i><span id="currentDate">—</span></div>
+          <div class="entry-pill"><span class="entry-num" id="tableRowCount">—</span>&nbsp;entries</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <i class="bi bi-search search-icon"></i>
+          <input type="text" id="searchInput" placeholder="Search CARC, RARC, denial reason, resolution…">
+          <button id="clearSearch">×</button>
+        </div>
+        <div class="filter-chips">
+          <button class="fchip active-all" data-filter="all"><span class="fchip-dot" style="background:var(--blue2)"></span>All</button>
+          <button class="fchip" data-filter="co"><span class="fchip-dot" style="background:var(--red2)"></span>CO</button>
+          <button class="fchip" data-filter="pr"><span class="fchip-dot" style="background:var(--amber2)"></span>PR</button>
+          <button class="fchip" data-filter="oa"><span class="fchip-dot" style="background:var(--teal2)"></span>OA</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="tbl-cap">
+          <div class="tbl-cap-left">
+            <div class="tbl-cap-icon"><i class="bi bi-table"></i></div>
+            <div class="tbl-cap-title">Denial Code Reference</div>
+          </div>
+          <div class="tbl-cap-hint">Click row → advisory + Notes Maker &nbsp;·&nbsp; <span class="hint-gold">▾ more</span> to expand</div>
+        </div>
+        <div class="tbl-scroll">
+          <table id="denialTable">
+            <colgroup><col class="c-carc"><col class="c-reason"><col class="c-rarc"><col class="c-mean"><col class="c-scen"><col class="c-root"><col class="c-res"></colgroup>
+            <thead><tr><th>CARC</th><th>Denial / Paid Reason</th><th>RARC / Remark</th><th>Meaning</th><th>Real Scenarios</th><th>Root Cause</th><th>Resolution Steps</th></tr></thead>
+            <tbody id="tableBody">
+              <tr data-carc="PR 1" data-type="pr"
+                  data-adv-desc="Claim applied toward patient's annual deductible. Insurance processed correctly — patient owes before coverage begins."
+                  data-adv-steps='[{"tag":"check","text":"Verify current deductible balance via eligibility portal."},{"tag":"check","text":"Confirm amount on EOB matches billing system."},{"tag":"now","text":"Bill patient directly — this is patient responsibility, not a billing error."},{"tag":"soon","text":"If secondary insurance exists, submit with primary EOB attached."},{"tag":"soon","text":"Offer payment plan if needed and document."},{"tag":"check","text":"If applied in error, gather evidence and appeal."}]'>
+                <td><div class="row-num">#1</div><span class="carc-badge pr">PR 1</span></td>
+                <td><span class="denial-reason">Deductible Amount</span></td>
+                <td><div class="rarc-wrap"><div class="rarc-id">PR</div><div class="rarc-desc">Patient Responsibility</div></div></td>
+                <td class="td-meaning">Fixed amount policyholder pays before insurance covers treatment.</td>
+                <td><div class="chip-row"><span class="chip chip-green">Claim towards patient deductible</span><span class="chip chip-green">Claim partially paid</span></div></td>
+                <td><div class="chip-row"><span class="chip chip-red">Deductible not met</span><span class="chip chip-red">Eligibility check skipped</span></div></td>
+                <td class="td-res">• Verify via eligibility portal.<br>• Bill patient for PR-1 amount.<br>• Appeal if in error.</td>
+              </tr>
+              <tr data-carc="CO 45" data-type="co"
+                  data-adv-desc="Charge exceeds fee schedule / contracted amount. The contractual adjustment (write-off) covers the difference between billed and allowed amount."
+                  data-adv-steps='[{"tag":"now","text":"Post the contractual adjustment (write-off) in your system."},{"tag":"check","text":"Verify allowed amount matches your contract fee schedule."},{"tag":"check","text":"If allowed amount seems incorrect, request contract verification from payer."},{"tag":"soon","text":"Do NOT re-bill the payer for the contractual difference."}]'>
+                <td><div class="row-num">#2</div><span class="carc-badge co">CO 45</span></td>
+                <td><span class="denial-reason">Contractual Adjustment</span></td>
+                <td><div class="rarc-wrap"><div class="rarc-id">CO</div><div class="rarc-desc">Contractual Obligation</div></div></td>
+                <td class="td-meaning">Charge exceeds the contracted/fee schedule rate. Write off the difference.</td>
+                <td><div class="chip-row"><span class="chip chip-amber">Charge vs allowed difference</span><span class="chip chip-amber">Write-off required</span></div></td>
+                <td><div class="chip-row"><span class="chip chip-red">Billing above contracted rate</span><span class="chip chip-red">Fee schedule mismatch</span></div></td>
+                <td class="td-res">• Post contractual write-off.<br>• Verify contract rate.<br>• Do not re-bill payer.</td>
+              </tr>
+              <tr data-carc="CO 253" data-type="co"
+                  data-adv-desc="Sequestration — mandatory 2% reduction in federal spending (Medicare). Applied automatically to all Medicare payments."
+                  data-adv-steps='[{"tag":"check","text":"Verify this is a Medicare/federal payer claim — sequestration applies only to federal programs."},{"tag":"now","text":"Post the sequestration reduction as a contractual adjustment."},{"tag":"check","text":"Do not appeal — this is a mandatory federal reduction, not a billing error."}]'>
+                <td><div class="row-num">#3</div><span class="carc-badge co">CO 253</span></td>
+                <td><span class="denial-reason">Sequestration Reduction</span></td>
+                <td><div class="rarc-wrap"><div class="rarc-id">CO</div><div class="rarc-desc">Federal Mandate</div></div></td>
+                <td class="td-meaning">Mandatory 2% reduction in federal spending applied to Medicare payments.</td>
+                <td><div class="chip-row"><span class="chip chip-amber">Medicare 2% reduction</span><span class="chip chip-amber">Federal sequestration</span></div></td>
+                <td><div class="chip-row"><span class="chip chip-red">Federal Budget Control Act</span></div></td>
+                <td class="td-res">• Post as contractual adjustment.<br>• Do not appeal — mandatory federal reduction.</td>
+              </tr>
+              <tr data-carc="CO B13" data-type="co"
+                  data-adv-desc="Previously paid. Payment for this service was included in a prior payment. Payer believes they already paid for this service/claim."
+                  data-adv-steps='[{"tag":"now","text":"Check payment history — search for a prior EFT/check that may include this service."},{"tag":"check","text":"Review original claim vs this remittance — confirm if duplicate submission occurred."},{"tag":"soon","text":"If prior payment was not received or posted, contact payer with proof and request reprocessing."},{"tag":"check","text":"If duplicate was submitted in error, write off the B13 denial."}]'>
+                <td><div class="row-num">#4</div><span class="carc-badge co">CO B13</span></td>
+                <td><span class="denial-reason">Previously Paid</span></td>
+                <td><div class="rarc-wrap"><div class="rarc-id">CO</div><div class="rarc-desc">Duplicate / Prior Payment</div></div></td>
+                <td class="td-meaning">Payment already made for this service in a previous claim/remittance.</td>
+                <td><div class="chip-row"><span class="chip chip-red">Duplicate claim submitted</span><span class="chip chip-amber">Prior payment not posted</span></div></td>
+                <td><div class="chip-row"><span class="chip chip-red">Duplicate billing</span><span class="chip chip-red">Payment posting gap</span></div></td>
+                <td class="td-res">• Search payment history for prior EFT.<br>• If not received, contact payer with proof.<br>• If duplicate error, write off.</td>
+              </tr>
+              <tr data-carc="OA N620" data-type="oa"
+                  data-adv-desc="Quality reporting / informational code. Procedure is for quality reporting purposes only — no payment expected and no action typically required."
+                  data-adv-steps='[{"tag":"check","text":"Confirm this is a quality reporting CPT code (often ends in F, e.g. 1124F)."},{"tag":"now","text":"No payment expected for quality codes — write off the charge."},{"tag":"check","text":"Ensure the code was submitted intentionally for quality tracking purposes."}]'>
+                <td><div class="row-num">#5</div><span class="carc-badge oa">OA N620</span></td>
+                <td><span class="denial-reason">Quality Reporting Code</span></td>
+                <td><div class="rarc-wrap"><div class="rarc-id">OA</div><div class="rarc-desc">Informational Only</div></div></td>
+                <td class="td-meaning">Procedure code is for quality reporting / informational purposes — not payable.</td>
+                <td><div class="chip-row"><span class="chip chip-green">Quality CPT code (e.g. 1124F)</span><span class="chip chip-green">Informational reporting</span></div></td>
+                <td><div class="chip-row"><span class="chip chip-amber">Non-payable quality code submitted</span></div></td>
+                <td class="td-res">• Write off charge — no payment expected.<br>• Quality codes are non-payable by design.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyState"><i class="bi bi-search" style="font-size:2.5rem;display:block;margin-bottom:0.8rem;opacity:0.2;"></i><p style="font-size:0.85rem;">No denial codes match.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FLOATING BUTTON -->
+<div id="floatBtn">
+  <div class="fb-icon"><i class="bi bi-clipboard2-image-fill"></i></div>
+  <span>Snip done? Click to grab from clipboard</span>
+  <div class="fb-pulse"></div>
+  <div class="fb-x" id="fbX"><i class="bi bi-x"></i></div>
+</div>
+
+<!-- POPOVER -->
+<div class="cell-popover" id="cellPopover">
+  <div class="pop-stripe"></div>
+  <div class="pop-inner">
+    <div class="pop-hdr"><span class="pop-label"><i class="bi bi-info-circle"></i> Full Details</span><button class="pop-close" id="popClose"><i class="bi bi-x"></i></button></div>
+    <div class="pop-body" id="popBody"></div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<!-- NOTES DRAWER -->
+<div class="notes-drawer" id="notesDrawer">
+  <div class="drawer-inner">
+    <div class="drawer-head">
+      <div class="drawer-title-group">
+        <div class="drawer-title"><i class="bi bi-file-earmark-text-fill"></i> Notes Maker</div>
+        <div class="drawer-sub">Remittance AI Reader · Full Column Extraction · Detailed Notes</div>
+      </div>
+      <button class="drawer-close" id="drawerClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="drawer-body">
+
+      <!-- API KEY -->
+      <div class="api-banner" id="apiBanner">
+        <div class="api-banner-title"><i class="bi bi-key-fill"></i> Anthropic API Key — Required for AI Reading</div>
+        <div class="api-key-row">
+          <input class="api-key-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-…" autocomplete="off">
+          <button class="api-save-btn" onclick="saveKey()"><i class="bi bi-check2"></i> Save</button>
+        </div>
+        <div class="api-status bad" id="apiStatus"><i class="bi bi-circle"></i> No key saved</div>
+        <div class="api-note">Get key at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> · Stored in your browser only · Sent directly to Anthropic API</div>
+      </div>
+
+      <!-- EOB READER -->
+      <div class="eob-panel">
+        <div class="eob-head" onclick="toggleEOB()">
+          <div class="eob-head-l">
+            <span class="ai-pill"><i class="bi bi-stars"></i> AI</span>
+            <span class="eob-head-title">Step 1 — Scan Remittance / EOB Screenshot</span>
+          </div>
+          <i class="bi bi-chevron-down eob-tog" id="eobTog"></i>
+        </div>
+        <div class="eob-body" id="eobBody">
+
+          <!-- All columns we extract -->
+          <div class="field-chips">
+            <span class="fc"><i class="bi bi-building"></i>Insurance</span>
+            <span class="fc"><i class="bi bi-calendar3"></i>EFT Date</span>
+            <span class="fc"><i class="bi bi-receipt"></i>EFT#</span>
+            <span class="fc"><i class="bi bi-hash"></i>ICN/Claim#</span>
+            <span class="fc"><i class="bi bi-bandaid"></i>DOS</span>
+            <span class="fc"><i class="bi bi-code-square"></i>CPT</span>
+            <span class="fc"><i class="bi bi-currency-dollar"></i>Charges</span>
+            <span class="fc"><i class="bi bi-shield-minus"></i>Deductible</span>
+            <span class="fc"><i class="bi bi-percent"></i>Coinsurance</span>
+            <span class="fc"><i class="bi bi-credit-card"></i>Copay</span>
+            <span class="fc"><i class="bi bi-x-circle"></i>CARC</span>
+            <span class="fc"><i class="bi bi-chat-square-text"></i>RARC</span>
+            <span class="fc"><i class="bi bi-dash-circle"></i>Contractual</span>
+            <span class="fc"><i class="bi bi-check-circle"></i>Paid</span>
+          </div>
+
+          <!-- Paste area -->
+          <div class="paste-area" id="pasteArea" tabindex="0">
+            <button class="pa-clear" id="paClear"><i class="bi bi-x"></i></button>
+            <img id="paImg" src="" alt="">
+            <div class="pa-content">
+              <i class="bi bi-clipboard2-image ico"></i>
+              <div class="txt"><strong>Click here</strong> then <span class="kbd">Ctrl</span>+<span class="kbd">V</span> to paste<br>or <strong>drag &amp; drop</strong> your remittance image</div>
+              <div class="sub">Works with Win+Shift+S Snip Tool on any monitor</div>
+            </div>
+          </div>
+
+          <div class="method-row">
+            <button class="method-btn v" onclick="grabClipboard()"><i class="bi bi-clipboard2-check-fill"></i>&nbsp;Grab from Clipboard</button>
+            <button class="method-btn b">
+              <input type="file" id="fileInput" accept="image/*" onchange="onFilePick(event)">
+              <i class="bi bi-folder2-open"></i>&nbsp;Browse File
+            </button>
+          </div>
+
+          <!-- Dual monitor steps -->
+          <div style="margin-top:0.55rem;padding:0.45rem 0.65rem;background:var(--bg3);border-radius:var(--radius-xs);border:1px solid var(--border);">
+            <div style="font-family:'DM Mono',monospace;font-size:0.57rem;letter-spacing:1.1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.3rem;">Dual Monitor Snip Workflow</div>
+            <div style="display:flex;flex-direction:column;gap:0.18rem;">
+              <div style="display:flex;align-items:center;gap:0.45rem;font-family:'DM Mono',monospace;font-size:0.61rem;color:var(--text2);"><span style="background:rgba(139,92,246,0.15);color:var(--violet2);border-radius:4px;padding:0.04rem 0.42rem;font-weight:700;font-size:0.58rem;">1</span>Press <span class="kbd">Win</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span> → snip the remittance on <strong>any monitor</strong></div>
+              <div style="display:flex;align-items:center;gap:0.45rem;font-family:'DM Mono',monospace;font-size:0.61rem;color:var(--text2);"><span style="background:rgba(139,92,246,0.15);color:var(--violet2);border-radius:4px;padding:0.04rem 0.42rem;font-weight:700;font-size:0.58rem;">2</span>Return here → click <strong>"Grab from Clipboard"</strong></div>
+              <div style="display:flex;align-items:center;gap:0.45rem;font-family:'DM Mono',monospace;font-size:0.61rem;color:var(--text2);"><span style="background:rgba(29,184,138,0.15);color:var(--teal2);border-radius:4px;padding:0.04rem 0.42rem;font-weight:700;font-size:0.58rem;">3</span>Click <strong>"Read with AI"</strong> → review extracted data → Apply</div>
+            </div>
+          </div>
+
+          <div class="sbar" id="sbar"><i class="bi bi-exclamation-circle"></i><span id="sbarMsg"></span></div>
+
+          <button class="extract-btn" id="extractBtn" onclick="extractRemittance()" disabled>
+            <i class="bi bi-stars"></i> Read Remittance with AI — Extract All Columns
+          </button>
+
+          <!-- Remittance Summary -->
+          <div class="remit-summary" id="remitSummary">
+            <div class="remit-hdr">
+              <div class="remit-hdr-l"><i class="bi bi-check2-circle"></i> Remittance Data Extracted</div>
+            </div>
+            <!-- Header fields: insurance, EFT date, EFT#, ICN -->
+            <div class="remit-header-fields" id="remitHeaderFields"></div>
+            <!-- Per-line table -->
+            <div class="line-table-wrap">
+              <table class="line-table" id="lineTable">
+                <thead><tr>
+                  <th>DOS</th><th>CPT</th><th>Mod</th>
+                  <th>Charges</th><th>Allowed</th><th>Deductible</th>
+                  <th>Coins</th><th>Copay</th><th>CARC</th><th>RARC</th>
+                  <th>Contractual</th><th>Paid</th>
+                </tr></thead>
+                <tbody id="lineTableBody"></tbody>
+              </table>
+            </div>
+            <!-- Code meanings -->
+            <div class="code-meanings" id="codeMeanings"></div>
+            <div style="padding:0 0.8rem 0.7rem;">
+              <button class="apply-btn" onclick="applyRemittance()"><i class="bi bi-arrow-down-circle"></i> Apply All Fields &amp; Generate Note</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="sect-hdr">Step 2 — Review &amp; Complete</div>
+
+      <div class="fg2">
+        <div><label class="f-label">Insurance / Payer <span class="req">*</span></label><input type="text" class="f-input" id="fInsurance" placeholder="e.g. UnitedHealth Group"></div>
+        <div><label class="f-label">Clearing House <span class="req">*</span></label>
+          <select class="f-select" id="fClearingHouse"><option value="">Select…</option><option value="Trubridge">Trubridge</option><option value="TK Software">TK Software</option></select>
+        </div>
+      </div>
+      <div class="fg3">
+        <div><label class="f-label">EFT / Processed Date <span class="req">*</span></label><input type="date" class="f-input" id="fEFTDate" onchange="checkDate()"></div>
+        <div><label class="f-label">EFT / Check Number</label><input type="text" class="f-input" id="fEFTNumber" placeholder="e.g. 891147606"></div>
+        <div><label class="f-label">Claim / ICN Number <span class="req">*</span></label><input type="text" class="f-input" id="fClaimNumber" placeholder="e.g. 1826048402750"></div>
+      </div>
+
+      <!-- Date logic -->
+      <div class="info-block" id="within30"><div class="info-teal"><i class="bi bi-clock-history"></i><span>Within 30 days — <strong>Please allow time to post the payment</strong> will be added automatically.</span></div></div>
+      <div class="info-block" id="over30">
+        <div class="info-amber-box">
+          <label class="f-label" style="color:var(--amber2);margin-bottom:0.4rem;"><i class="bi bi-exclamation-triangle"></i> Over 30 Days — Posting Action <span class="req">*</span></label>
+          <select class="f-select" id="fPostAction" onchange="onPostChange()"><option value="">Select action…</option><option value="payment_posting">Assigned to Payment Posting Team</option><option value="manual">Posted Manually</option><option value="contractual_pending">Payment Post but Contractual Pending</option></select>
+        </div>
+      </div>
+      <div class="sub-action-box" id="manualNext">
+        <div class="sub-blue"><div class="sub-lbl blue"><i class="bi bi-arrow-right-circle"></i> Next Action <span class="req">*</span></div>
+          <select class="f-select" id="fManualNext"><option value="">Select…</option><option value="secondary">Claim submitted to Secondary Insurance</option><option value="patient">Bill to Patient</option></select>
+        </div>
+      </div>
+      <div class="sub-action-box" id="contractNext">
+        <div class="sub-violet"><div class="sub-lbl violet"><i class="bi bi-arrow-right-circle"></i> Next Action <span class="req">*</span></div>
+          <select class="f-select" id="fContractNext"><option value="">Select…</option><option value="adjusted_off">Adjusted Off</option></select>
+        </div>
+      </div>
+
+      <!-- CPT lines -->
+      <div class="fg1">
+        <label class="f-label" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>Service Lines (CPT Details) <span class="req">*</span></span>
+          <button type="button" onclick="addLine()" style="display:inline-flex;align-items:center;gap:0.3rem;font-family:'DM Mono',monospace;font-size:0.59rem;padding:0.18rem 0.6rem;border-radius:50px;border:1px solid rgba(61,130,247,0.35);background:rgba(61,130,247,0.1);color:var(--blue2);cursor:pointer;"><i class="bi bi-plus-circle"></i> Add Line</button>
+        </label>
+        <!-- column headers -->
+        <div style="display:grid;grid-template-columns:70px 72px 52px 72px 72px 72px 72px 72px auto;gap:0.35rem;margin-bottom:0.22rem;padding:0 0.05rem;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">DOS</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">CPT</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Mod</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Charges</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Deduct</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Coins</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Copay</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.53rem;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);">Paid</span>
+          <span></span>
+        </div>
+        <div id="linesWrap"></div>
+      </div>
+
+      <div class="fg2">
+        <div><label class="f-label">CARC Code(s)</label><input type="text" class="f-input" id="fCARC" placeholder="e.g. B13, 253, N620"></div>
+        <div><label class="f-label">RARC / Remark Code(s)</label><input type="text" class="f-input" id="fRARC" placeholder="e.g. B13, N620"></div>
+      </div>
+      <div class="fg2">
+        <div><label class="f-label">Total Contractual Adjustment ($)</label><input type="text" class="f-input" id="fContractual" placeholder="e.g. 184.70"></div>
+        <div><label class="f-label">Grand Total Paid ($)</label><input type="text" class="f-input" id="fGrandPaid" placeholder="e.g. 680.84"></div>
+      </div>
+      <div class="fg1">
+        <label class="f-label">Additional Comment</label>
+        <textarea class="f-textarea" id="fComment" rows="2" placeholder="Any additional notes, follow-up actions, or context…"></textarea>
+      </div>
+
+      <div class="f-divider" id="noteDivider" style="display:none;"></div>
+      <div class="fg1" id="noteSection" style="display:none;">
+        <div class="note-output-wrap">
+          <div class="note-out-hdr"><i class="bi bi-file-text"></i> Generated Note</div>
+          <textarea class="f-textarea note-editable" id="noteOutput" rows="10" style="border:none;border-radius:0;padding:0.75rem 0.9rem;background:var(--bg3);"></textarea>
+        </div>
+      </div>
+
+    </div><!-- /drawer-body -->
+
+    <div class="drawer-foot">
+      <button class="act-btn act-submit" onclick="submitNote()"><i class="bi bi-check2-circle"></i> Generate Note</button>
+      <button class="act-btn act-copy"   onclick="copyNote()"><i class="bi bi-clipboard-check"></i> Copy</button>
+      <button class="act-btn act-reset"  onclick="resetAll()"><i class="bi bi-eraser"></i> Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span style="display:flex;"><i id="toastIcon" class="bi bi-check-circle-fill" style="color:var(--teal2)"></i></span>
+  <span id="toastMsg">—</span>
+</div>
+
+<script>
+/* ═══════════ BOOT ═══════════ */
+document.getElementById('currentDate').textContent =
+  new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+const allRows=Array.from(document.querySelectorAll('#denialTable tbody tr'));
+document.getElementById('tableRowCount').textContent=allRows.length;
+
+/* Theme */
+const themeBtn=document.getElementById('themeToggle');
+themeBtn.onclick=()=>{
+  const d=document.documentElement.dataset.theme==='dark';
+  document.documentElement.dataset.theme=d?'light':'dark';
+  themeBtn.querySelector('i').className=d?'bi bi-moon-stars-fill':'bi bi-sun-fill';
+  showToast(d?'Light mode':'Dark mode');
+};
+document.getElementById('btnFullscreen').onclick=()=>{
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});showToast('Fullscreen on');}
+  else{document.exitFullscreen();showToast('Fullscreen off');}
+};
+
+/* Drawer */
+const drawer=document.getElementById('notesDrawer'),backdrop=document.getElementById('drawerBackdrop'),notesBtn=document.getElementById('toggleNotes');
+const openDrawer=()=>{drawer.classList.add('active');backdrop.classList.add('active');notesBtn.classList.add('active-notes');setTimeout(()=>showFloat(),700);};
+const closeDrawer=()=>{drawer.classList.remove('active');backdrop.classList.remove('active');notesBtn.classList.remove('active-notes');hideFloat();};
+notesBtn.onclick=()=>drawer.classList.contains('active')?closeDrawer():openDrawer();
+document.getElementById('drawerClose').onclick=closeDrawer;
+backdrop.onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();hidePopover();}});
+
+/* ═══════════ API KEY ═══════════ */
+let apiKey=localStorage.getItem('ar_hub_key')||'';
+function initKeyUI(){
+  const inp=document.getElementById('apiKeyInput'),st=document.getElementById('apiStatus');
+  if(apiKey){inp.value=apiKey;st.className='api-status ok';st.innerHTML='<i class="bi bi-check-circle-fill"></i> API key saved — ready';}
+  else{st.className='api-status bad';st.innerHTML='<i class="bi bi-circle"></i> No key saved yet';}
+}
+function saveKey(){
+  const v=document.getElementById('apiKeyInput').value.trim();
+  if(!v.startsWith('sk-ant-')){showToast('Key must start with sk-ant-','warn');return;}
+  apiKey=v;localStorage.setItem('ar_hub_key',v);initKeyUI();showToast('API key saved!','success');
+}
+initKeyUI();
+
+/* ═══════════ FILTERS ═══════════ */
+let activeFilter='all';
+document.querySelectorAll('.fchip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.fchip').forEach(c=>c.className='fchip');
+    activeFilter=chip.dataset.filter;chip.classList.add('active-'+activeFilter);applyFilters();
+  });
+});
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  let vis=0;
+  allRows.forEach(r=>{const s=(activeFilter==='all'||r.dataset.type===activeFilter)&&r.textContent.toLowerCase().includes(q);r.style.display=s?'':'none';if(s)vis++;});
+  document.getElementById('tableRowCount').textContent=vis;
+  document.getElementById('emptyState').style.display=vis===0?'block':'none';
+}
+const si=document.getElementById('searchInput'),cb=document.getElementById('clearSearch');
+si.oninput=()=>{cb.style.display=si.value?'block':'none';applyFilters();};
+cb.onclick=()=>{si.value='';cb.style.display='none';applyFilters();};
+
+allRows.forEach(r=>{
+  r.onclick=(e)=>{
+    if(e.target.closest('.expand-btn')||e.target.closest('.cell-popover'))return;
+    allRows.forEach(x=>x.classList.remove('row-active'));r.classList.add('row-active');
+    openDrawer();showToast('Row selected','success');
+  };
+});
+
+/* ═══════════ FLOAT BUTTON ═══════════ */
+const floatBtn=document.getElementById('floatBtn');
+let fbDismissed=false;
+function showFloat(){if(!fbDismissed&&!uploadedB64)floatBtn.classList.add('show');}
+function hideFloat(){floatBtn.classList.remove('show');}
+document.getElementById('fbX').onclick=(e)=>{e.stopPropagation();fbDismissed=true;hideFloat();};
+floatBtn.addEventListener('click',(e)=>{if(e.target.closest('#fbX'))return;grabClipboard();});
+
+/* ═══════════ IMAGE HANDLING ═══════════ */
+let uploadedB64=null,remittanceData={};
+
+function setImg(b64){
+  uploadedB64=b64;
+  const img=document.getElementById('paImg');img.src=b64;
+  document.getElementById('pasteArea').classList.add('has-img');
+  document.getElementById('extractBtn').disabled=false;
+  document.getElementById('remitSummary').style.display='none';
+  clearSbar();remittanceData={};hideFloat();
+}
+function clearImg(){
+  uploadedB64=null;document.getElementById('paImg').src='';
+  document.getElementById('pasteArea').classList.remove('has-img');
+  document.getElementById('extractBtn').disabled=true;
+  document.getElementById('remitSummary').style.display='none';
+  remittanceData={};clearSbar();
+}
+
+const pasteArea=document.getElementById('pasteArea');
+pasteArea.addEventListener('click',()=>pasteArea.focus());
+document.getElementById('paClear').addEventListener('click',(e)=>{e.stopPropagation();clearImg();});
+pasteArea.addEventListener('paste',handlePaste);
+pasteArea.addEventListener('dragover',e=>{e.preventDefault();pasteArea.classList.add('drag-over');});
+pasteArea.addEventListener('dragleave',()=>pasteArea.classList.remove('drag-over'));
+pasteArea.addEventListener('drop',e=>{e.preventDefault();pasteArea.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))readFile(f,b64=>setImg(b64));else setSbar('Please drop an image file.','error');});
+
+document.addEventListener('paste',e=>{
+  if(!drawer.classList.contains('active'))return;
+  const tag=(e.target.tagName||'').toUpperCase();
+  if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;
+  handlePaste(e);
+});
+
+function handlePaste(e){
+  e.preventDefault();
+  const items=Array.from(e.clipboardData?.items||[]);
+  const img=items.find(i=>i.type.startsWith('image/'));
+  if(img)readFile(img.getAsFile(),b64=>{setImg(b64);showToast('Image pasted!','success');});
+  else setSbar('No image in clipboard. Snip with Win+Shift+S first.','error');
+}
+
+async function grabClipboard(){
+  clearSbar();
+  try{
+    if(!navigator.clipboard?.read){pasteArea.focus();setSbar('Click the paste box and press Ctrl+V instead.','info');return;}
+    const items=await navigator.clipboard.read();
+    let found=false;
+    for(const item of items){
+      const imgType=item.types.find(t=>t.startsWith('image/'));
+      if(imgType){const blob=await item.getType(imgType);readFile(blob,b64=>{setImg(b64);showToast('Grabbed from clipboard!','success');});found=true;break;}
+    }
+    if(!found)setSbar('No image found in clipboard. Snip first with Win+Shift+S.','error');
+  }catch(err){
+    pasteArea.focus();
+    if(err.name==='NotAllowedError')setSbar('Clipboard permission denied. Click the paste box and press Ctrl+V.','warn');
+    else setSbar('Could not read clipboard. Click paste box and press Ctrl+V.','info');
+  }
+}
+
+function onFilePick(e){const f=e.target.files[0];if(f)readFile(f,b64=>{setImg(b64);showToast('File loaded!','success');});}
+function readFile(file,cb){const r=new FileReader();r.onload=ev=>cb(ev.target.result);r.onerror=()=>setSbar('Could not read file.','error');r.readAsDataURL(file);}
+
+let eobOpen=false;
+function toggleEOB(){eobOpen=!eobOpen;document.getElementById('eobBody').classList.toggle('open',eobOpen);document.getElementById('eobTog').classList.toggle('open',eobOpen);}
+
+function setSbar(msg,type='error'){const b=document.getElementById('sbar');document.getElementById('sbarMsg').textContent=msg;b.className='sbar '+type;}
+function clearSbar(){document.getElementById('sbar').className='sbar';}
+
+/* ═══════════════════════════════════════════════
+   AI EXTRACTION — Full remittance column mapping
+═══════════════════════════════════════════════ */
+async function extractRemittance(){
+  if(!uploadedB64){setSbar('Please provide an image first.','error');return;}
+  const key=apiKey||localStorage.getItem('ar_hub_key')||'';
+  if(!key||!key.startsWith('sk-ant-')){
+    setSbar('Please enter and save your Anthropic API key above.','warn');
+    document.querySelector('.drawer-body').scrollTop=0;
+    document.getElementById('apiKeyInput').focus();return;
+  }
+  clearSbar();
+  const btn=document.getElementById('extractBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"><i class="bi bi-arrow-clockwise"></i></span>&nbsp;Reading remittance…';
+
+  const commaIdx=uploadedB64.indexOf(',');
+  const mimeType=uploadedB64.substring(5,commaIdx).split(';')[0];
+  const base64Data=uploadedB64.substring(commaIdx+1);
+
+  const prompt=`You are an expert medical billing specialist. Analyze this remittance advice or EOB document image.
+
+Extract ALL of the following fields and return a single valid JSON object. Use null for fields not visible.
+
+HEADER FIELDS (top section of document):
+- payer_name: Insurance company name (e.g. "UnitedHealth Group", "WPS GHA - MAC J8 IN PART B")
+- eft_date: EFT Date or Payment Date — format YYYY-MM-DD
+- eft_number: EFT Number or Check Number
+- claim_number: Payer ICN, Patient Account Number, or Claim Number (the primary claim identifier)
+- patient_account: Patient Account Number if separate from claim number
+- total_claim_amount: Total Claim Amount from header
+- total_allowed_amount: Total Allowed Amount from header
+- grand_total_paid: Grand Total or Claim Paid Amount
+- contract_discount_total: Contract Discount Total (CARC totals section)
+- other_adjustment_total: Other Adjustment Total (CARC totals section)
+
+SERVICE LINES (one object per procedure line in the table):
+- service_lines: array of objects, one per row in the detail table:
+  {
+    "dos": "date of service MM/DD/YYYY",
+    "cpt": "procedure code",
+    "modifier": "modifier code if present",
+    "charges": "Service Line Charge Amount",
+    "allowed": "Contract Allowed Amount",
+    "deductible": "Deductible Amount applied",
+    "coinsurance": "Coins Amount (coinsurance)",
+    "copay": "Copay Amount",
+    "carc_code": "Other Adjust Reason code(s) for this line e.g. B13 or 253",
+    "rarc_code": "Remark Code(s) for this line e.g. N620 or M144",
+    "contractual": "Other Adjust Amount (contractual adjustment)",
+    "paid": "Service Line Paid Amount"
+  }
+
+CODE MEANINGS (from the bottom sections):
+- carc_meanings: array of { "code": "253", "meaning": "Sequestration - reduction in federal spending" }
+- rarc_meanings: array of { "code": "N620", "meaning": "This procedure code is for quality reporting/informational purposes only." }
+
+Return ONLY the raw JSON object. No markdown, no backticks, no explanation text whatsoever.`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mimeType,data:base64Data}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+
+    if(!resp.ok){
+      let em='';try{const j=await resp.json();em=j.error?.message||JSON.stringify(j);}catch{em=await resp.text();}
+      throw new Error(`API ${resp.status}: ${em.slice(0,200)}`);
+    }
+
+    const data=await resp.json();
+    if(data.type==='error')throw new Error(data.error?.message||'API error');
+
+    const raw=(data.content||[]).map(c=>c.text||'').join('');
+    if(!raw.trim())throw new Error('Empty AI response — try a clearer image');
+
+    const clean=raw.replace(/```(?:json)?|```/g,'').trim();
+    const s=clean.indexOf('{'),e=clean.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('Could not parse AI response');
+
+    remittanceData=JSON.parse(clean.substring(s,e+1));
+    renderRemittanceSummary(remittanceData);
+    document.getElementById('remitSummary').style.display='block';
+    showToast('Remittance read — all columns extracted!','success');
+
+  }catch(err){
+    console.error(err);
+    const m=String(err.message||'');
+    if(m.includes('401')||m.includes('invalid_api_key'))setSbar('Invalid API key — re-enter and save above.','error');
+    else if(m.includes('403'))setSbar('API key lacks permission. Check Anthropic console.','error');
+    else if(m.includes('fetch')||m.includes('Failed to fetch'))setSbar('Network error — check connection and try again.','error');
+    else if(m.includes('parse'))setSbar('Could not parse AI response. Try a clearer image.','error');
+    else setSbar(`Error: ${m.slice(0,140)}. Please try again.`,'error');
+  }finally{
+    btn.disabled=false;btn.innerHTML='<i class="bi bi-stars"></i> Read Remittance with AI — Extract All Columns';
+    if(uploadedB64)btn.disabled=false;
+  }
+}
+
+/* ═══════════ RENDER EXTRACTED DATA ═══════════ */
+function renderRemittanceSummary(d){
+  const f=v=>v&&String(v).trim()!==''&&v!=='null'&&v!==null;
+  const safe=v=>f(v)?String(v):'—';
+
+  // Header fields
+  const hf=document.getElementById('remitHeaderFields');
+  const hFields=[
+    {l:'Insurance / Payer',v:d.payer_name},
+    {l:'EFT / Processed Date',v:d.eft_date},
+    {l:'EFT / Check Number',v:d.eft_number},
+    {l:'Claim / ICN Number',v:d.claim_number},
+    {l:'Total Charged',v:d.total_claim_amount?'$'+d.total_claim_amount:null},
+    {l:'Total Allowed',v:d.total_allowed_amount?'$'+d.total_allowed_amount:null},
+    {l:'Contract Discount',v:d.contract_discount_total?'$'+d.contract_discount_total:null},
+    {l:'Other Adjustment',v:d.other_adjustment_total?'$'+d.other_adjustment_total:null},
+    {l:'Grand Total Paid',v:d.grand_total_paid?'$'+d.grand_total_paid:null},
+  ];
+  hf.innerHTML=hFields.map(x=>`<div class="rhf"><div class="rhf-lbl">${x.l}</div><div class="rhf-val ${f(x.v)?'ok':''}">${safe(x.v)}</div></div>`).join('');
+
+  // Service lines
+  const lb=document.getElementById('lineTableBody');
+  const lines=Array.isArray(d.service_lines)?d.service_lines:[];
+  lb.innerHTML=lines.map(l=>`<tr>
+    <td>${safe(l.dos)}</td>
+    <td class="lc-cpt">${safe(l.cpt)}</td>
+    <td>${safe(l.modifier)}</td>
+    <td>$${safe(l.charges)}</td>
+    <td>$${safe(l.allowed)}</td>
+    <td class="lc-ded">$${safe(l.deductible)}</td>
+    <td>$${safe(l.coinsurance)}</td>
+    <td>$${safe(l.copay)}</td>
+    <td class="lc-carc">${safe(l.carc_code)}</td>
+    <td class="lc-rarc">${safe(l.rarc_code)}</td>
+    <td>$${safe(l.contractual)}</td>
+    <td class="lc-paid">$${safe(l.paid)}</td>
+  </tr>`).join('');
+
+  // Code meanings
+  const cm=document.getElementById('codeMeanings');
+  const carcM=Array.isArray(d.carc_meanings)?d.carc_meanings:[];
+  const rarcM=Array.isArray(d.rarc_meanings)?d.rarc_meanings:[];
+  if(carcM.length||rarcM.length){
+    cm.innerHTML=`<div class="cm-title">Adjustment &amp; Remark Code Meanings</div><div class="cm-list">`+
+      carcM.map(x=>`<div class="cm-item"><span class="cm-code carc">${x.code}</span><span class="cm-desc">${x.meaning}</span></div>`).join('')+
+      rarcM.map(x=>`<div class="cm-item"><span class="cm-code rarc">${x.code}</span><span class="cm-desc">${x.meaning}</span></div>`).join('')+
+    `</div>`;
+    cm.style.display='block';
+  }else{cm.style.display='none';}
+}
+
+/* ═══════════ APPLY EXTRACTED DATA TO FORM ═══════════ */
+function applyRemittance(){
+  const d=remittanceData;
+  const f=v=>v&&String(v).trim()!==''&&v!=='null'&&v!==null;
+  const sv=(id,v)=>{if(f(v)){const el=document.getElementById(id);if(el)el.value=v;}};
+
+  sv('fInsurance',d.payer_name);
+  sv('fClaimNumber',d.claim_number||d.patient_account);
+  sv('fEFTNumber',d.eft_number);
+  sv('fGrandPaid',d.grand_total_paid);
+  sv('fContractual',d.contract_discount_total);
+
+  if(f(d.eft_date)){sv('fEFTDate',d.eft_date);checkDate();}
+
+  // CARC codes — collect unique
+  const carcCodes=[...(d.carc_meanings||[]).map(x=>x.code),(d.service_lines||[]).map(l=>l.carc_code).filter(Boolean)].flat().filter(Boolean);
+  const rarcCodes=[...(d.rarc_meanings||[]).map(x=>x.code),(d.service_lines||[]).map(l=>l.rarc_code).filter(Boolean)].flat().filter(Boolean);
+  const uniqCarc=[...new Set(carcCodes.join(',').split(',').map(s=>s.trim()).filter(Boolean))];
+  const uniqRarc=[...new Set(rarcCodes.join(',').split(',').map(s=>s.trim()).filter(Boolean))];
+  if(uniqCarc.length)document.getElementById('fCARC').value=uniqCarc.join(', ');
+  if(uniqRarc.length)document.getElementById('fRARC').value=uniqRarc.join(', ');
+
+  // Service lines → form rows
+  const lines=Array.isArray(d.service_lines)?d.service_lines:[];
+  document.getElementById('linesWrap').innerHTML='';
+  lineCount=0;
+  lines.forEach(l=>{
+    addLine();
+    const rows=document.querySelectorAll('.svc-line');
+    const last=rows[rows.length-1];
+    setLineField(last,'dos',l.dos);
+    setLineField(last,'cpt',l.cpt);
+    setLineField(last,'mod',l.modifier);
+    setLineField(last,'chg',l.charges);
+    setLineField(last,'ded',l.deductible);
+    setLineField(last,'coins',l.coinsurance);
+    setLineField(last,'copay',l.copay);
+    setLineField(last,'paid',l.paid);
+  });
+
+  showToast('All remittance fields applied!','success');
+  document.querySelector('.drawer-body').scrollTop=400;
+}
+function setLineField(row,cls,val){const el=row.querySelector('.lf-'+cls);if(el&&val&&val!=='null')el.value=val;}
+
+/* ═══════════ LINE ROWS ═══════════ */
+let lineCount=0;
+function addLine(){
+  lineCount++;
+  const wrap=document.getElementById('linesWrap');
+  const row=document.createElement('div');
+  row.className='svc-line';
+  row.style.cssText='display:grid;grid-template-columns:70px 72px 52px 72px 72px 72px 72px 72px auto;gap:0.35rem;margin-bottom:0.35rem;align-items:center;';
+  const inp=(cls,ph)=>`<input type="text" class="f-input lf-${cls}" placeholder="${ph}" style="font-family:'DM Mono',monospace;font-size:0.73rem;padding:0.38rem 0.45rem;">`;
+  row.innerHTML=
+    inp('dos','07/02')+ inp('cpt','99213')+ inp('mod','LT')+
+    inp('chg','256.00')+ inp('ded','0.00')+ inp('coins','14.26')+
+    inp('copay','0.00')+ inp('paid','55.90')+
+    `<button type="button" onclick="this.closest('.svc-line').remove()" style="width:28px;height:28px;border-radius:var(--radius-sm);border:1px solid rgba(224,64,64,0.3);background:rgba(224,64,64,0.08);color:var(--red2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;"><i class="bi bi-x"></i></button>`;
+  wrap.appendChild(row);
+}
+
+/* ═══════════ DATE LOGIC ═══════════ */
+function checkDate(){
+  const v=document.getElementById('fEFTDate').value;if(!v){resetDateUI();return;}
+  const diff=Math.floor((new Date()-new Date(v+'T12:00:00'))/86400000);
+  document.getElementById('within30').style.display=diff<=30?'block':'none';
+  document.getElementById('over30').style.display=diff>30?'block':'none';
+  if(diff<=30){document.getElementById('manualNext').style.display='none';document.getElementById('contractNext').style.display='none';}
+}
+function resetDateUI(){
+  ['within30','over30','manualNext','contractNext'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  ['fPostAction','fManualNext','fContractNext'].forEach(id=>{const el=document.getElementById(id);if(el&&el.tagName==='SELECT')el.selectedIndex=0;});
+}
+function onPostChange(){
+  const v=document.getElementById('fPostAction').value;
+  document.getElementById('manualNext').style.display=v==='manual'?'block':'none';
+  document.getElementById('contractNext').style.display=v==='contractual_pending'?'block':'none';
+  if(v!=='manual')document.getElementById('fManualNext').value='';
+  if(v!=='contractual_pending')document.getElementById('fContractNext').value='';
+}
+
+/* ═══════════════════════════════════════════════
+   GENERATE DETAILED NOTE
+═══════════════════════════════════════════════ */
+function submitNote(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
+  const fmt=d=>{if(!d)return '[MM/DD/YYYY]';try{return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'});}catch{return d;}};
+
+  const insurance=g('fInsurance')||'[Insurance]';
+  const ch=g('fClearingHouse')||'[Clearing House]';
+  const eftDate=fmt(g('fEFTDate'));
+  const eftNum=g('fEFTNumber');
+  const claimNo=g('fClaimNumber')||'[Claim #]';
+  const carc=g('fCARC');
+  const rarc=g('fRARC');
+  const contractual=g('fContractual');
+  const grandPaid=g('fGrandPaid');
+  const comment=g('fComment');
+
+  // Collect service lines
+  const lineRows=document.querySelectorAll('.svc-line');
+  const lines=[];
+  lineRows.forEach(r=>{
+    const lf=cls=>r.querySelector('.lf-'+cls)?.value.trim()||'';
+    const cpt=lf('cpt');if(!cpt)return;
+    lines.push({dos:lf('dos'),cpt,mod:lf('mod'),chg:lf('chg'),ded:lf('ded'),coins:lf('coins'),copay:lf('copay'),paid:lf('paid')});
+  });
+
+  // Build note
+  let note='';
+
+  // Line 1: Header
+  note+=`As per ${insurance} (${ch}), the claim was processed on ${eftDate}`;
+  if(eftNum) note+=` via EFT/Check# ${eftNum}`;
+  note+=` under claim# ${claimNo}.\n\n`;
+
+  // Line 2: Service line details
+  if(lines.length){
+    note+='Service Line Details:\n';
+    lines.forEach((l,i)=>{
+      note+=`  ${i+1}. CPT ${l.cpt}${l.mod?' ('+l.mod+')':''} — DOS: ${l.dos||'[DOS]'}`;
+      note+=` | Charges: $${l.chg||'0.00'}`;
+      if(l.ded&&l.ded!=='0.00'&&l.ded!=='$0.00') note+=` | Deductible Applied: $${l.ded}`;
+      if(l.coins&&l.coins!=='0.00'&&l.coins!=='$0.00') note+=` | Coinsurance: $${l.coins}`;
+      if(l.copay&&l.copay!=='0.00'&&l.copay!=='$0.00') note+=` | Copay: $${l.copay}`;
+      note+=` | Paid: $${l.paid||'0.00'}\n`;
+    });
+    note+='\n';
+  }
+
+  // Line 3: Financial summary
+  if(contractual||grandPaid){
+    note+='Financial Summary:\n';
+    if(contractual) note+=`  Contractual Adjustment: $${contractual}\n`;
+    if(grandPaid)   note+=`  Grand Total Paid: $${grandPaid}\n`;
+    note+='\n';
+  }
+
+  // Line 4: Codes and meanings
+  if(carc||rarc){
+    note+='Adjustment Codes:\n';
+    if(carc) note+=`  CARC Code(s): ${carc}\n`;
+    if(rarc) note+=`  RARC Code(s): ${rarc}\n`;
+
+    // Pull meanings from extracted data
+    const rd=remittanceData;
+    const cMeanings=[...((rd.carc_meanings||[])),...(rd.rarc_meanings||[])];
+    if(cMeanings.length){
+      note+='\nCode Meanings:\n';
+      cMeanings.forEach(m=>{note+=`  ${m.code}: ${m.meaning}\n`;});
+    }
+    note+='\n';
+  }
+
+  // Line 5: Posting action
+  const eftVal=g('fEFTDate');
+  const diff=eftVal?Math.floor((new Date()-new Date(eftVal+'T12:00:00'))/86400000):-1;
+  if(diff>=0&&diff<=30){
+    note+='Action: Please allow some time for payment to post.';
+  }else if(diff>30){
+    const pa=g('fPostAction');
+    if(pa==='payment_posting') note+='Action: Assigned to Payment Posting Team for processing.';
+    else if(pa==='manual'){
+      note+='Action: Posted Manually.';
+      const na=g('fManualNext');
+      if(na==='secondary') note+=' Claim submitted to Secondary Insurance.';
+      else if(na==='patient') note+=' Billed to Patient.';
+    }else if(pa==='contractual_pending'){
+      note+='Action: Payment Posted but Contractual Pending.';
+      if(g('fContractNext')==='adjusted_off') note+=' Adjusted Off.';
+    }else note+='Action: [Select posting action above].';
+  }
+
+  if(comment){note+='\n\nAdditional Notes:\n'+comment;}
+
+  document.getElementById('noteOutput').value=note.trim();
+  document.getElementById('noteSection').style.display='block';
+  document.getElementById('noteDivider').style.display='block';
+  document.querySelector('.drawer-body').scrollTop=99999;
+  showToast('Detailed note generated!','success');
+}
+
+function copyNote(){
+  const ta=document.getElementById('noteOutput');
+  if(!ta.value.trim()){showToast('Generate the note first','warn');return;}
+  navigator.clipboard.writeText(ta.value.trim()).then(()=>showToast('Note copied!','success')).catch(()=>{ta.select();document.execCommand('copy');showToast('Copied','success');});
+}
+
+function resetAll(){
+  ['fInsurance','fClearingHouse','fEFTDate','fEFTNumber','fClaimNumber','fCARC','fRARC','fContractual','fGrandPaid','fComment','fPostAction','fManualNext','fContractNext'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';
+  });
+  document.getElementById('linesWrap').innerHTML='';lineCount=0;
+  resetDateUI();
+  document.getElementById('noteSection').style.display='none';
+  document.getElementById('noteDivider').style.display='none';
+  document.getElementById('noteOutput').value='';
+  allRows.forEach(r=>r.classList.remove('row-active'));
+  clearImg();clearSbar();
+  document.getElementById('remitSummary').style.display='none';
+  remittanceData={};
+  showToast('Form cleared');
+}
+
+/* ═══════════ POPOVER ═══════════ */
+const MAX_CHIPS=3,MAX_WORDS=24;
+const popoverEl=document.getElementById('cellPopover'),popBody=document.getElementById('popBody');
+let activeBtn=null;document.body.appendChild(popoverEl);
+function positionPopover(el){const r=el.getBoundingClientRect(),PW=520,GAP=8;let top=r.bottom+GAP,left=r.left;if(left+PW>window.innerWidth-GAP)left=window.innerWidth-PW-GAP;if(left<GAP)left=GAP;if(top+380>window.innerHeight-GAP){top=r.top-380-GAP;if(top<GAP)top=r.bottom+GAP;}popoverEl.style.top=top+'px';popoverEl.style.left=left+'px';}
+function showPopover(btn,html){popBody.innerHTML=html;popoverEl.classList.add('show');positionPopover(btn);activeBtn=btn;}
+function hidePopover(){popoverEl.classList.remove('show');activeBtn=null;}
+document.getElementById('popClose').onclick=e=>{e.stopPropagation();hidePopover();};
+document.addEventListener('click',e=>{if(!popoverEl.contains(e.target)&&!e.target.closest('.expand-btn'))hidePopover();});
+function mkBtn(label){const b=document.createElement('button');b.className='expand-btn';b.innerHTML=label;return b;}
+document.querySelectorAll('tbody td .chip-row').forEach(row=>{
+  const chips=Array.from(row.querySelectorAll('.chip'));if(chips.length<=MAX_CHIPS)return;
+  const vis=chips.slice(0,MAX_CHIPS).map(c=>c.outerHTML).join('');
+  const fullHtml=chips.map(c=>c.outerHTML.replace(/white-space:\s*nowrap/g,'white-space:normal')).join('');
+  const full=`<div style="padding-top:0.3rem;"><div style="font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:0.55rem;">All items</div><div style="display:flex;flex-wrap:wrap;gap:0.35rem;">${fullHtml}</div></div>`;
+  row.innerHTML=vis;const btn=mkBtn(`<i class="bi bi-chevron-down"></i> +${chips.length-MAX_CHIPS} more`);btn._full=full;row.closest('td').appendChild(btn);
+  btn.addEventListener('click',e=>{e.stopPropagation();if(popoverEl.classList.contains('show')&&activeBtn===btn){hidePopover();return;}showPopover(btn,btn._full);});
+});
+document.querySelectorAll('tbody td.td-meaning,tbody td.td-res').forEach(td=>{
+  const words=td.innerText.trim().split(/\s+/).filter(Boolean);if(words.length<=MAX_WORDS)return;
+  const short=words.slice(0,MAX_WORDS).join(' ')+'…';const fullHtml=td.innerHTML;td.innerHTML=`<span>${short}</span>`;
+  const btn=mkBtn('<i class="bi bi-arrows-angle-expand"></i> view all');btn._full=`<div style="font-size:0.8rem;color:var(--text2);line-height:1.75;word-break:break-word;white-space:pre-wrap;">${fullHtml}</div>`;td.appendChild(btn);
+  btn.addEventListener('click',e=>{e.stopPropagation();if(popoverEl.classList.contains('show')&&activeBtn===btn){hidePopover();return;}showPopover(btn,btn._full);});
+});
+
+/* Toast */
+let toastTimer;
+function showToast(msg,type='default'){
+  const t=document.getElementById('toast'),icon=document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent=msg;
+  const map={success:{cls:'bi bi-check-circle-fill',color:'var(--teal2)'},warn:{cls:'bi bi-exclamation-triangle-fill',color:'var(--amber2)'},default:{cls:'bi bi-info-circle-fill',color:'var(--blue2)'}};
+  const cfg=map[type]||map.default;icon.className=cfg.cls;icon.style.color=cfg.color;
+  t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
